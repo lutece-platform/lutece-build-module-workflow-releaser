@@ -2,34 +2,55 @@ package fr.paris.lutece.plugins.workflow.modules.releaser.service;
 
 import java.util.Locale;
 
-import javax.inject.Inject;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Named;
+import jakarta.inject.Inject;
+import jakarta.servlet.http.HttpServletRequest;
 
-import org.apache.commons.lang.StringUtils;
+import fr.paris.lutece.api.user.User;
+
+import org.apache.commons.lang3.StringUtils;
 
 import fr.paris.lutece.plugins.releaser.business.WorkflowReleaseContext;
 import fr.paris.lutece.plugins.releaser.service.IWorkflowReleaseContextService;
-import fr.paris.lutece.plugins.workflowcore.business.resource.ResourceHistory;
-import fr.paris.lutece.plugins.workflowcore.service.resource.IResourceHistoryService;
 import fr.paris.lutece.plugins.workflowcore.service.task.SimpleTask;
 
 /**
  * Task that delegates to IWorkflowReleaseContextService.updateMasterAfterReleaseFromTag.
  */
+@Dependent
+@Named( "workflow-releaser.taskReleaseFromTagUpdateMaster" )
 public class TaskReleaseFromTagUpdateMaster extends SimpleTask
 {
 
     @Inject
-    private IResourceHistoryService _resourceHistoryService;
-    @Inject
     private IWorkflowReleaseContextService _workflowReleaseContextService;
 
+    /**
+     * Processes the task on the release context of the resource.
+     *
+     * @param nIdResource
+     *            the resource id
+     * @param strResourceType
+     *            the resource type
+     * @param nIdResourceHistory
+     *            the resource history id
+     * @param request
+     *            the request
+     * @param locale
+     *            the locale
+     * @param user
+     *            the user
+     * @return true, the default next state
+     */
     @Override
-    public void processTask( int nIdResourceHistory, HttpServletRequest request, Locale locale )
+    public boolean processTaskWithResult( int nIdResource, String strResourceType, int nIdResourceHistory, HttpServletRequest request, Locale locale,
+            User user )
     {
-        ResourceHistory resourceHistory = _resourceHistoryService.findByPrimaryKey( nIdResourceHistory );
-        WorkflowReleaseContext workflowReleaseContext = _workflowReleaseContextService.getWorkflowReleaseContext( resourceHistory.getIdResource( ) );
+        WorkflowReleaseContext workflowReleaseContext = _workflowReleaseContextService.getWorkflowReleaseContext( nIdResource );
         _workflowReleaseContextService.updateMasterAfterReleaseFromTag( workflowReleaseContext, locale );
+
+        return true;
     }
 
     @Override

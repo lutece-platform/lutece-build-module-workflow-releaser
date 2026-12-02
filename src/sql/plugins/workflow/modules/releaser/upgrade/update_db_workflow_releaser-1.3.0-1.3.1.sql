@@ -1,3 +1,5 @@
+-- liquibase formatted sql
+-- changeset workflow-releaser:update_db_workflow_releaser-1.3.0-1.3.1.sql
 --
 -- Upgrade 1.3.0 -> 1.3.1
 --
