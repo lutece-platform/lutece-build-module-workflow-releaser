@@ -73,4 +73,5 @@
         <url>https://github.com/lutece-platform/lutece-build-module-workflow-releaser.git</url>
       <tag>HEAD</tag>
   </scm>
+    
 </project>
